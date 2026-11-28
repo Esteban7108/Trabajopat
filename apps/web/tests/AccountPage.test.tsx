@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 import { FakeAuthService } from '../src/auth/FakeAuthService';
@@ -20,7 +20,8 @@ async function fillForm(r: Awaited<ReturnType<typeof renderApp>>, current: strin
 describe('AccountPage', () => {
   it('muestra nombre, facultad, programa y correo', async () => {
     await renderApp('/cuenta', { auth: setup() });
-    await screen.findByText('Ana Pérez');
+    const main = screen.getByRole('main');
+    await within(main).findByText('Ana Pérez');
     const data = screen.getByRole('region', { name: 'Mis datos' });
     expect(data).toHaveTextContent('Ana Pérez');
     expect(data).toHaveTextContent('Facultad de Medicina');
@@ -28,8 +29,11 @@ describe('AccountPage', () => {
     expect(data).toHaveTextContent(EMAIL);
   });
 
-  it('el encabezado ofrece "Mi cuenta"', async () => {
-    await renderApp('/diagnostico', { auth: setup() });
+  it('el menú lateral ofrece "Mi cuenta" y el encabezado muestra el correo', async () => {
+    const r = await renderApp('/diagnostico', { auth: setup() });
+    const banner = screen.getByRole('banner');
+    expect((await within(banner).findAllByText(EMAIL)).length).toBeGreaterThanOrEqual(1);
+    await r.user.click(screen.getByRole('button', { name: 'Menú' }));
     expect(await screen.findByRole('link', { name: 'Mi cuenta' })).toHaveAttribute('href', '/cuenta');
   });
 
@@ -63,7 +67,7 @@ describe('AccountPage', () => {
 
   it('no tiene violaciones de accesibilidad', async () => {
     const { container } = await renderApp('/cuenta', { auth: setup() });
-    await screen.findByText('Ana Pérez');
+    await within(screen.getByRole('main')).findByText('Ana Pérez');
     expect(await axe(container)).toHaveNoViolations();
   });
 });

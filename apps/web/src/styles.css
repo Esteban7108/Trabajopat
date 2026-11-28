@@ -40,3 +40,13 @@ h1,
   outline: 3px solid #2f6bff;
   outline-offset: 2px;
 }
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgb(31 42 68 / 0.45);
+}

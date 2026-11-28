@@ -55,6 +55,15 @@ describe('BlockPage', () => {
     expect(screen.queryByRole('button', { name: /siguiente/i })).toBeNull();
   });
 
+  it('muestra el diálogo de instrucciones al iniciar el bloque 1', async () => {
+    seed();
+    await renderApp('/test/1');
+    const dialog = screen.getByRole('dialog', { name: 'Antes de comenzar' });
+    expect(dialog).toHaveAttribute('open');
+    expect(dialog).toHaveTextContent(/Estimado Emprendedor/i);
+    expect(screen.getByRole('button', { name: 'Comenzar' })).toBeInTheDocument();
+  });
+
   it('no tiene violaciones de accesibilidad', async () => {
     seed();
     const { container } = await renderApp('/test/1');
