@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent } from 'react';
 import { PROFILE_IDS, profileById, type ProfileId } from '@emprendedor/core';
-import { SCORE_LEVELS, scoreLevel } from '../lib/profileColors';
+import { PROFILE_COLORS } from '../lib/profileColors';
 import { ProfileTooltipCard } from './ProfileTooltipCard';
 
 const W = 480;
@@ -48,108 +48,90 @@ export function RadarChart({ scores, selected, onSelect, describedBy }: Props) {
   };
 
   return (
-    <div className="flex flex-col items-center gap-5">
-      <div
-        className="relative w-full max-w-xl"
-        onKeyDown={(e) => e.key === 'Escape' && setActive(null)}
+    <div
+      className="relative mx-auto w-full max-w-xl"
+      onKeyDown={(e) => e.key === 'Escape' && setActive(null)}
+    >
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        role="group"
+        aria-label="Radar de perfil emprendedor, puntajes de 9 a 36"
+        aria-describedby={describedBy}
+        className="h-auto w-full"
       >
-        <svg
-          viewBox={`0 0 ${W} ${H}`}
-          role="group"
-          aria-label="Radar de perfil emprendedor, puntajes de 9 a 36"
-          aria-describedby={describedBy}
-          className="h-auto w-full"
-        >
-          {RINGS.slice(1).map((ring) => (
-            <polygon key={ring} points={polygon(() => ring)} fill="none" stroke="var(--color-line)" strokeWidth="1.5" />
-          ))}
-          {PROFILE_IDS.map((_, i) => {
-            const [x, y] = point(i, MAX);
-            return <line key={i} x1={CX} y1={CY} x2={x} y2={y} stroke="var(--color-line)" strokeWidth="1.5" />;
-          })}
-          {RINGS.map((ring) => (
-            <text key={ring} x={CX + 5} y={CY - ((ring - MIN) / (MAX - MIN)) * R - 3} fontSize="14" fill="var(--color-muted)" aria-hidden="true">
-              {ring}
+        {RINGS.slice(1).map((ring) => (
+          <polygon key={ring} points={polygon(() => ring)} fill="none" stroke="var(--color-line)" strokeWidth="1.5" />
+        ))}
+        {PROFILE_IDS.map((_, i) => {
+          const [x, y] = point(i, MAX);
+          return <line key={i} x1={CX} y1={CY} x2={x} y2={y} stroke="var(--color-line)" strokeWidth="1.5" />;
+        })}
+        {RINGS.map((ring) => (
+          <text key={ring} x={CX + 5} y={CY - ((ring - MIN) / (MAX - MIN)) * R - 3} fontSize="14" fill="var(--color-muted)" aria-hidden="true">
+            {ring}
+          </text>
+        ))}
+
+        <polygon
+          points={polygon((i) => scores[PROFILE_IDS[i]!])}
+          fill="rgba(0, 24, 94, 0.14)"
+          stroke="var(--color-navy)"
+          strokeWidth="2.5"
+          strokeLinejoin="round"
+        />
+
+        {PROFILE_IDS.map((id, i) => {
+          const name = profileById(id)!.name;
+          const { accent } = PROFILE_COLORS[id];
+          const [part1, part2] = name.split(' - ');
+          const cos = Math.cos(angle(i));
+          const sin = Math.sin(angle(i));
+          const [lx, ly] = [CX + (R + 20) * cos, CY + (R + 20) * sin];
+          const anchorX = Math.abs(cos) < 0.2 ? 'middle' : cos > 0 ? 'start' : 'end';
+          // La etiqueta superior sube para no tapar el número del anillo de 36.
+          return (
+            <text key={id} x={lx} y={ly - 4 + (sin < -0.9 ? -18 : 0)} textAnchor={anchorX} fontSize="16" fontWeight="700" fill={accent} aria-hidden="true">
+              <tspan x={lx}>{part1} -</tspan>
+              <tspan x={lx} dy="18">{part2}</tspan>
             </text>
-          ))}
+          );
+        })}
 
-          <polygon
-            points={polygon((i) => scores[PROFILE_IDS[i]!])}
-            fill="rgba(0, 24, 94, 0.14)"
-            stroke="var(--color-navy)"
-            strokeWidth="2.5"
-            strokeLinejoin="round"
-          />
+        {PROFILE_IDS.map((id, i) => {
+          const [x, y] = point(i, scores[id]);
+          const name = profileById(id)!.name;
+          const { pastel, dot, accent } = PROFILE_COLORS[id];
+          const isSelected = selected === id;
+          return (
+            <g
+              key={id}
+              role="button"
+              tabIndex={0}
+              aria-label={`${name}: ${scores[id]} de 36`}
+              aria-pressed={onSelect ? isSelected : undefined}
+              onMouseEnter={() => setActive(id)}
+              onMouseLeave={() => setActive(null)}
+              onFocus={() => setActive(id)}
+              onBlur={() => setActive(null)}
+              onClick={() => choose(id)}
+              onKeyDown={(e) => onKey(e, id)}
+              className="cursor-pointer outline-none [&:focus-visible_.ring]:stroke-[#2f6bff] [&:focus-visible_.ring]:stroke-[4]"
+            >
+              <circle cx={x} cy={y} r="20" fill="transparent" className="ring" stroke="transparent" />
+              <circle
+                cx={x}
+                cy={y}
+                r={isSelected ? 9 : 7}
+                fill={isSelected ? dot : pastel}
+                stroke={accent}
+                strokeWidth={isSelected ? 3.5 : 2.5}
+              />
+            </g>
+          );
+        })}
+      </svg>
 
-          {PROFILE_IDS.map((id, i) => {
-            const name = profileById(id)!.name;
-            const { color } = scoreLevel(scores[id]);
-            const [part1, part2] = name.split(' - ');
-            const cos = Math.cos(angle(i));
-            const sin = Math.sin(angle(i));
-            const [lx, ly] = [CX + (R + 20) * cos, CY + (R + 20) * sin];
-            const anchorX = Math.abs(cos) < 0.2 ? 'middle' : cos > 0 ? 'start' : 'end';
-            // La etiqueta superior sube para no tapar el número del anillo de 36.
-            return (
-              <text key={id} x={lx} y={ly - 4 + (sin < -0.9 ? -18 : 0)} textAnchor={anchorX} fontSize="16" fontWeight="700" fill={color} aria-hidden="true">
-                <tspan x={lx}>{part1} -</tspan>
-                <tspan x={lx} dy="18">{part2}</tspan>
-              </text>
-            );
-          })}
-
-          {PROFILE_IDS.map((id, i) => {
-            const [x, y] = point(i, scores[id]);
-            const name = profileById(id)!.name;
-            const { color } = scoreLevel(scores[id]);
-            return (
-              <g
-                key={id}
-                role="button"
-                tabIndex={0}
-                aria-label={`${name}: ${scores[id]} de 36`}
-                aria-pressed={onSelect ? selected === id : undefined}
-                onMouseEnter={() => setActive(id)}
-                onMouseLeave={() => setActive(null)}
-                onFocus={() => setActive(id)}
-                onBlur={() => setActive(null)}
-                onClick={() => choose(id)}
-                onKeyDown={(e) => onKey(e, id)}
-                className="cursor-pointer outline-none [&:focus-visible_.ring]:stroke-[#2f6bff] [&:focus-visible_.ring]:stroke-[4]"
-              >
-                <circle cx={x} cy={y} r="20" fill="transparent" className="ring" stroke="transparent" />
-                <circle cx={x} cy={y} r={selected === id ? 9 : 7} fill={selected === id ? color : '#fff'} stroke={color} strokeWidth="3" />
-              </g>
-            );
-          })}
-        </svg>
-
-        {active && <ProfileTooltipCard profileId={active} score={scores[active]} anchor={anchor(active)} />}
-      </div>
-
-      <aside aria-label="Leyenda de colores por puntaje" className="w-full rounded-xl border border-line bg-page/70 px-4 py-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="text-xs font-bold tracking-[0.12em] text-brand-600 uppercase">Interpretación de colores</h3>
-          <ul className="flex flex-wrap items-center gap-2">
-            {SCORE_LEVELS.map((level) => (
-              <li
-                key={level.id}
-                className="inline-flex items-center gap-2 rounded-lg border border-line px-3 py-1.5 text-xs font-bold"
-                style={{ backgroundColor: level.softBg, color: level.color }}
-              >
-                <span
-                  aria-hidden="true"
-                  className="size-2.5 shrink-0 rounded-full"
-                  style={{ backgroundColor: level.color }}
-                />
-                <span>
-                  {level.range} · {level.label}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </aside>
+      {active && <ProfileTooltipCard profileId={active} score={scores[active]} anchor={anchor(active)} />}
     </div>
   );
 }

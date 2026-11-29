@@ -89,7 +89,7 @@ export function ResultPage() {
       </Card>
 
       <Card>
-        <ProfileTabs selected={current} onSelect={setSelected} scores={result.scores} />
+        <ProfileTabs selected={current} onSelect={setSelected} />
         <div role="tabpanel" id={panelId(current)} aria-labelledby={tabId(current)} className="mt-4">
           <ProfileDetail profile={profileById(current)!} />
         </div>

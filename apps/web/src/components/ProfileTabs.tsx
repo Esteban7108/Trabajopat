@@ -1,17 +1,16 @@
 import type { KeyboardEvent } from 'react';
 import { PROFILE_IDS, profileById, type ProfileId } from '@emprendedor/core';
-import { scoreLevel } from '../lib/profileColors';
+import { PROFILE_COLORS } from '../lib/profileColors';
 
 interface Props {
   selected: ProfileId;
   onSelect: (id: ProfileId) => void;
-  scores?: Record<ProfileId, number>;
 }
 
 export const tabId = (id: ProfileId) => `tab-${id}`;
 export const panelId = (id: ProfileId) => `panel-${id}`;
 
-export function ProfileTabs({ selected, onSelect, scores }: Props) {
+export function ProfileTabs({ selected, onSelect }: Props) {
   function onKey(e: KeyboardEvent, index: number) {
     const move = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
     const target =
@@ -33,7 +32,7 @@ export function ProfileTabs({ selected, onSelect, scores }: Props) {
     <div role="tablist" aria-label="Perfiles emprendedores" className="flex gap-2 overflow-x-auto border-b border-line pb-3">
       {PROFILE_IDS.map((id, i) => {
         const isSelected = selected === id;
-        const color = scores ? scoreLevel(scores[id]).color : '#00135b';
+        const { pastel, dot, accent } = PROFILE_COLORS[id];
         return (
           <button
             key={id}
@@ -47,17 +46,17 @@ export function ProfileTabs({ selected, onSelect, scores }: Props) {
             onKeyDown={(e) => onKey(e, i)}
             style={
               isSelected
-                ? { backgroundColor: color, borderColor: color, color: '#ffffff' }
-                : { borderColor: `${color}45`, color }
+                ? { backgroundColor: pastel, borderColor: accent, color: accent }
+                : { borderColor: pastel, color: accent }
             }
             className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border px-4 py-2 text-sm font-bold transition-colors ${
-              isSelected ? 'shadow-xs' : 'bg-page/70 hover:bg-page'
+              isSelected ? 'shadow-xs' : 'bg-white hover:bg-page'
             }`}
           >
             <span
               aria-hidden="true"
               className="size-2.5 shrink-0 rounded-full"
-              style={{ backgroundColor: isSelected ? '#ffffff' : color }}
+              style={{ backgroundColor: isSelected ? accent : dot }}
             />
             {profileById(id)!.name}
           </button>
