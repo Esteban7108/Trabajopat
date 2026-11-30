@@ -1,6 +1,6 @@
-import { Outlet } from 'react-router';
-import { SiteFooter } from './SiteFooter';
-import { SiteHeader } from './SiteHeader';
+import { Outlet } from "react-router";
+import { SiteFooter } from "./SiteFooter";
+import { SiteHeader } from "./SiteHeader";
 
 export function SiteLayout() {
   return (
@@ -12,7 +12,7 @@ export function SiteLayout() {
         Saltar al contenido
       </a>
       <SiteHeader />
-      <main id="contenido" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
+      <main id="contenido" className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
         <Outlet />
       </main>
       <SiteFooter />

@@ -1,5 +1,6 @@
 import { useState, type KeyboardEvent } from 'react';
 import { PROFILE_IDS, profileById, type ProfileId } from '@emprendedor/core';
+import { PROFILE_COLORS } from '../lib/profileColors';
 import { ProfileTooltipCard } from './ProfileTooltipCard';
 
 const W = 480;
@@ -73,7 +74,7 @@ export function RadarChart({ scores, selected, onSelect, describedBy }: Props) {
 
         <polygon
           points={polygon((i) => scores[PROFILE_IDS[i]!])}
-          fill="rgba(0, 24, 94, 0.18)"
+          fill="rgba(0, 24, 94, 0.14)"
           stroke="var(--color-navy)"
           strokeWidth="2.5"
           strokeLinejoin="round"
@@ -81,6 +82,7 @@ export function RadarChart({ scores, selected, onSelect, describedBy }: Props) {
 
         {PROFILE_IDS.map((id, i) => {
           const name = profileById(id)!.name;
+          const { accent } = PROFILE_COLORS[id];
           const [part1, part2] = name.split(' - ');
           const cos = Math.cos(angle(i));
           const sin = Math.sin(angle(i));
@@ -88,7 +90,7 @@ export function RadarChart({ scores, selected, onSelect, describedBy }: Props) {
           const anchorX = Math.abs(cos) < 0.2 ? 'middle' : cos > 0 ? 'start' : 'end';
           // La etiqueta superior sube para no tapar el número del anillo de 36.
           return (
-            <text key={id} x={lx} y={ly - 4 + (sin < -0.9 ? -18 : 0)} textAnchor={anchorX} fontSize="16" fontWeight="700" fill="var(--color-navy)" aria-hidden="true">
+            <text key={id} x={lx} y={ly - 4 + (sin < -0.9 ? -18 : 0)} textAnchor={anchorX} fontSize="16" fontWeight="700" fill={accent} aria-hidden="true">
               <tspan x={lx}>{part1} -</tspan>
               <tspan x={lx} dy="18">{part2}</tspan>
             </text>
@@ -98,13 +100,15 @@ export function RadarChart({ scores, selected, onSelect, describedBy }: Props) {
         {PROFILE_IDS.map((id, i) => {
           const [x, y] = point(i, scores[id]);
           const name = profileById(id)!.name;
+          const { pastel, dot, accent } = PROFILE_COLORS[id];
+          const isSelected = selected === id;
           return (
             <g
               key={id}
               role="button"
               tabIndex={0}
               aria-label={`${name}: ${scores[id]} de 36`}
-              aria-pressed={onSelect ? selected === id : undefined}
+              aria-pressed={onSelect ? isSelected : undefined}
               onMouseEnter={() => setActive(id)}
               onMouseLeave={() => setActive(null)}
               onFocus={() => setActive(id)}
@@ -114,7 +118,14 @@ export function RadarChart({ scores, selected, onSelect, describedBy }: Props) {
               className="cursor-pointer outline-none [&:focus-visible_.ring]:stroke-[#2f6bff] [&:focus-visible_.ring]:stroke-[4]"
             >
               <circle cx={x} cy={y} r="20" fill="transparent" className="ring" stroke="transparent" />
-              <circle cx={x} cy={y} r={selected === id ? 9 : 7} fill={selected === id ? 'var(--color-navy)' : '#fff'} stroke="var(--color-navy)" strokeWidth="3" />
+              <circle
+                cx={x}
+                cy={y}
+                r={isSelected ? 9 : 7}
+                fill={isSelected ? dot : pastel}
+                stroke={accent}
+                strokeWidth={isSelected ? 3.5 : 2.5}
+              />
             </g>
           );
         })}

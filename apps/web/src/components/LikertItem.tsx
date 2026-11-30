@@ -17,7 +17,7 @@ export function LikertItem({ item, labels, value, onChange, showError }: Props) 
       className={`rounded-lg border p-4 ${showError ? 'border-error' : 'border-line'}`}
     >
       <legend className="px-1 text-base font-semibold text-ink">{item.text}</legend>
-      <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {labels.map((label, i) => {
           const n = i + 1;
           return (
@@ -34,9 +34,9 @@ export function LikertItem({ item, labels, value, onChange, showError }: Props) 
                 checked={value === n}
                 onChange={() => onChange(n)}
                 aria-label={label}
-                className="size-4 accent-[#00185e]"
+                className="size-4 shrink-0 accent-[#00185e]"
               />
-              <span aria-hidden="true">
+              <span aria-hidden="true" className="leading-snug">
                 <strong className="mr-1">{n}</strong>
                 {label}
               </span>

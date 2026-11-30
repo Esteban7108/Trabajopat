@@ -6,6 +6,7 @@ import { SiteLayout } from './components/SiteLayout';
 import { AccountPage } from './pages/AccountPage';
 import { BlockPage } from './pages/BlockPage';
 import { DiagnosticHomePage } from './pages/DiagnosticHomePage';
+import { InfoPage } from './pages/InfoPage';
 import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
 import { RecoverPage } from './pages/RecoverPage';
@@ -44,6 +45,7 @@ export function AppRoutes() {
     <Routes>
       <Route element={<SiteLayout />}>
         <Route path="/" element={<LandingPage />} />
+        <Route path="/informacion" element={<InfoPage />} />
         <Route path="/registro" element={<RegisterPage />} />
         <Route path="/ingresar" element={<LoginPage />} />
         <Route path="/recuperar" element={<RecoverPage />} />
